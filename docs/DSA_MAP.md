@@ -21,7 +21,7 @@ This is the map from each feature to the data structure behind it, its time comp
 | Trie | `trie.hpp` | insert O(L); starts_with O(L + k) | location autocomplete, campus guide search |
 | Queue (circular array) | `linear.hpp` | enqueue / dequeue O(1) | notifications in arrival order |
 | Stack | `linear.hpp` | push / pop O(1) | staff undo, rebuilding a Dijkstra path |
-| Doubly linked list | `linear.hpp` | push_back O(1); walk O(n) | each ticket's timeline |
+| Doubly linked list | `linear.hpp` | push_back O(1); walk O(n) | each ticket's timeline, each ticket's photos |
 | Merge sort (stable) | `sorting.hpp` | O(n log n) | sorting results, escalations, longest delays |
 | Binary search | `sorting.hpp` | lower_bound O(log n) | date filters, 14-day trend |
 | Top-k with a size-k min-heap | `sorting.hpp` | O(n log k) | problem hotspots |
@@ -35,6 +35,7 @@ This is the map from each feature to the data structure behind it, its time comp
 | "Me too" merge | Student | HashMap, MaxHeap | O(1) + O(log n) | `Engine::me_too` |
 | Location autocomplete | Student, Guide | Trie | O(L + k) | `Trie::starts_with` |
 | Ticket timeline | Everyone | HashMap, Doubly linked list | O(1) + O(n) | `Engine::detail` |
+| Photos on a ticket (p photos, images stored in SQLite) | Student, Everyone | HashMap, Doubly linked list | O(1) + O(p) | `Engine::add_photos` |
 | Work queue, most urgent first | Office staff | MaxHeap | O(1) top, O(log n) update | `office_heaps` |
 | Take next ticket | Office staff | MaxHeap | O(1) | `Engine::take_next` |
 | Undo | Office staff | Stack | O(1) | `Engine::undo` |
