@@ -204,3 +204,40 @@ TEST_F(EngineTest, CampusGraphIsConnected) {
     EXPECT_EQ(path.front(), "main_gate");
     EXPECT_EQ(path.back(), "library");
 }
+
+static photo::Photo jpeg(std::uint8_t tag) { return {"image/jpeg", {0xFF, 0xD8, 0xFF, 0x00, tag, 0x00}}; }
+
+TEST_F(EngineTest, PhotosAreStoredAndSurviveRestart) {
+    User ali = user("ali");
+    string tid = eng->submit(ali, "lights", "mosque", "Prayer Hall", 2, "Two tube lights are not working.")["id"];
+    EXPECT_EQ(eng->detail(tid, ali)["photos"].size(), 0u);
+    EXPECT_EQ(eng->add_photos(ali, tid, {jpeg(1), jpeg(2)}), 2);
+    eng.reset();
+    eng = std::make_unique<Engine>(path);
+    json d = eng->detail(tid, ali);
+    ASSERT_EQ(d["photos"].size(), 2u);
+    EXPECT_EQ(d["photo_count"], 2);
+    photo::Photo p = eng->get_photo(d["photos"][1]["id"].get<long long>());   // zero bytes inside the image are kept
+    EXPECT_EQ(p.mime, "image/jpeg");
+    EXPECT_EQ(p.data, jpeg(2).data);
+    EXPECT_THROW(eng->get_photo(999999), EngineError);
+}
+
+TEST_F(EngineTest, PhotoLimitIsPerStudent) {
+    User ali = user("ali"), fah = user("faheem");
+    string tid = eng->submit(ali, "lights", "mosque", "Prayer Hall", 2, "Two tube lights are not working.")["id"];
+    EXPECT_THROW(eng->add_photos(fah, tid, {jpeg(1)}), EngineError);          // not a reporter yet
+    eng->add_photos(ali, tid, {jpeg(1), jpeg(2)});
+    EXPECT_THROW(eng->add_photos(ali, tid, {jpeg(3), jpeg(4)}), EngineError); // would be four
+    EXPECT_EQ(eng->add_photos(ali, tid, {jpeg(3)}), 3);
+    eng->me_too(fah, tid);
+    EXPECT_EQ(eng->add_photos(fah, tid, {jpeg(5)}), 4);
+}
+
+TEST_F(EngineTest, PhotosDoNotRevealTheUploader) {
+    User ali = user("ali");
+    string tid = eng->submit(ali, "lights", "mosque", "Prayer Hall", 2, "Two tube lights are not working.", true)["id"];
+    eng->add_photos(ali, tid, {jpeg(1)});
+    json p = eng->detail(tid, user("electrical"))["photos"][0];
+    EXPECT_FALSE(p.contains("user_id"));
+}
