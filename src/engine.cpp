@@ -1132,6 +1132,7 @@ json Engine::summary(const Ticket& t, const User* viewer) {
         {"priority", t.is_open() ? json(compute_priority(t, n)) : json()}, {"reports", t.report_count},
         {"anonymous", t.anonymous}, {"reporter", hide ? json("Anonymous student") : reporter},
         {"rating", opt(t.rating)}, {"feedback", t.feedback.empty() ? json() : json(t.feedback)}, {"is_open", t.is_open()},
+        {"photo_count", photos.contains(t.id) ? photos.find(t.id)->size() : 0},
     };
 }
 
@@ -1149,6 +1150,9 @@ json Engine::detail(const string& id, const User& viewer) {
     for (auto& r : route_ids) d["route_names"].push_back(campus::node_name(r.get<string>()));
     d["timeline"] = json::array();
     for (auto& e : timelines.find(t->id)->to_vector()) d["timeline"].push_back(e);   // walk the linked list
+    d["photos"] = json::array();                      // no uploader here: a photo must not reveal an anonymous reporter
+    if (const auto* list = photos.find(t->id))
+        for (auto& p : list->to_vector()) d["photos"].push_back({{"id", p.id}, {"created_at", p.created_at}});
     d["is_reporter"] = reporters.find(t->id)->contains(viewer.id);
     d["reporters"] = json::array();
     for (auto& [name, anon] : reporter_names(*t)) {
