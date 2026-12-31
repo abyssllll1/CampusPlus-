@@ -81,6 +81,10 @@
       <label class="switch"><input type="checkbox" id="anon"><i></i> <span>Report anonymously <span class="muted" style="font-weight:500">· staff won't see your name</span></span></label>
       <span class="muted" style="font-size:12px" id="cc">0 / 1000</span>
     </div>
+
+    <div class="divider" style="margin:22px 0"></div>
+    <div class="sec-t"><span class="n">5</span> Add photos <span class="muted" style="font-weight:500">· optional</span></div>
+    <div id="photos"></div>
     <div id="dupBox" style="margin-top:16px"></div>
     <div class="row" style="margin-top:18px;justify-content:flex-end">
       <button class="btn primary lg" id="submit">Submit report</button>
@@ -103,7 +107,9 @@
 </div>
 {% endblock %}
 {% block scripts %}
+<script src="/static/js/photos.js?v=20261231a"></script>
 <script>
+const PHOTOS = photoField($('#photos'));
 const S = {category: null, building: null, spot: null, severity: 2, dup: null};
 let M, map;
 (async function init() {
