@@ -480,3 +480,16 @@ svg.iso .m-pin text{font-size:10px}
 .sw-dark{background:#121916}.sw-dark::after{background:#4E9F7A}
 .sw-emerald{background:#EEF6F1}.sw-emerald::after{background:#059669}
 .sw-ocean{background:#0F1C2B}.sw-ocean::after{background:#3B8EDB}
+
+/* photos on reports: thumbnails in the report form and on the ticket page */
+.ph-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.ph-grid:empty{display:none}
+.ph-grid+.ph-btns{gap:8px}.ph-grid:not(:empty)+.ph-btns{margin-top:12px}
+.ph-n{font-size:12px;margin-left:auto}
+.ph{position:relative;aspect-ratio:4/3;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--surface-2);padding:0;display:block}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+button.ph{cursor:zoom-in}
+button.ph:hover{border-color:var(--brand)}
+button.ph:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.ph [data-rm]{position:absolute;top:6px;right:6px;width:26px;height:26px;border:0;border-radius:50%;background:rgba(10,20,16,.72);color:#fff;display:grid;place-items:center;cursor:pointer}
+.ph [data-rm]:hover{background:var(--crit)}
