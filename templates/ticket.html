@@ -30,6 +30,9 @@
         <span class="tag"><svg class="ic sm"><use href="#i-users"/></svg> {{ t.reports }} student{% if t.reports > 1 %}s{% endif %}</span>
       </div>
       <p style="font-size:15.5px;margin:0 0 16px;color:var(--text)">{{ t.description }}</p>
+      {% if t.photo_count > 0 %}<div class="ph-grid" id="photos" style="margin-bottom:16px">
+        {% for p in t.photos %}<button class="ph" type="button" data-id="{{ p.id }}" aria-label="Open photo {{ loop.index1 }}"><img src="/api/photos/{{ p.id }}" alt="Photo {{ loop.index1 }} of the problem" loading="lazy"></button>{% endfor %}
+      </div>{% endif %}
       <div class="facts">
         <div><small>Location</small><b>{{ t.location }}</b></div>
         <div><small>Office</small><b>{{ t.office }}</b></div>
