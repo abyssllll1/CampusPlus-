@@ -57,6 +57,7 @@ function ticketRow(t, opts = {}) {
     <div style="min-width:0">
       <div class="t1"><span class="tid">${t.id}</span> ${esc(t.category_label)} ${sevBadge(t.severity)} ${stBadge(t.status)} ${lvlBadge(t.level)}</div>
       <div class="t2"><span>${icon('map-pin', 'sm')} ${esc(t.location)}</span><span>${icon('building-2', 'sm')} ${esc(t.office)}</span>
+        ${t.photo_count ? `<span title="Photos attached">${icon('camera', 'sm')} ${t.photo_count}</span>` : ''}
         ${t.is_open ? `<span title="Time left before the deadline">${icon('timer', 'sm')} <span class="countdown" data-due="${t.due_at}">${dur(t.due_at - nowS())}</span></span>` : ''}</div>
     </div>
     <div>${right}</div></a>`;
