@@ -241,3 +241,11 @@ TEST_F(EngineTest, PhotosDoNotRevealTheUploader) {
     json p = eng->detail(tid, user("electrical"))["photos"][0];
     EXPECT_FALSE(p.contains("user_id"));
 }
+
+TEST_F(EngineTest, UnassignedTicketStillHasAssignedName) {      // the ticket page needs the key even before staff pick it up
+    User ali = user("ali");
+    string tid = eng->submit(ali, "lights", "mosque", "Prayer Hall", 2, "Two tube lights are not working.")["id"];
+    json d = eng->detail(tid, ali);
+    ASSERT_TRUE(d.contains("assigned_name"));
+    EXPECT_TRUE(d["assigned_name"].is_null());
+}

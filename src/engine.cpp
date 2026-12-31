@@ -1159,6 +1159,7 @@ json Engine::detail(const string& id, const User& viewer) {
         if (viewer.role == "monitor" || viewer.role == "rector") d["reporters"].push_back(name + (anon ? " (anonymous)" : ""));
         else d["reporters"].push_back(anon ? "Anonymous student" : name);
     }
+    d["assigned_name"] = nullptr;                     // always present: the ticket page fails on a missing value
     if (t->assigned_to) {
         json r = db.one("SELECT name FROM users WHERE id=?", {*t->assigned_to});
         d["assigned_name"] = r.is_null() ? json() : r["name"];
