@@ -23,6 +23,27 @@ async function shrinkPhoto(file) {
   } finally { URL.revokeObjectURL(url); }
 }
 
+/* Live camera in a dialog, for computers with a webcam. Resolves to a JPEG data URL, or null if it was closed. */
+async function openCamera() {
+  const stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: 'environment', width: {ideal: 1920}}, audio: false});
+  return new Promise(resolve => {
+    const bg = modal(`<h3 class="cam-t">Take a photo</h3><video class="cam" autoplay playsinline muted></video>
+      <div class="row cam-b"><button class="btn" type="button" data-close>Cancel</button>
+      <button class="btn primary" type="button" data-snap disabled>${icon('camera', 'sm')} Take photo</button></div>`);
+    const video = $('video', bg), snap = $('[data-snap]', bg);
+    let shot = null;
+    // Esc, the backdrop, Cancel and "Take photo" all remove the dialog, and the camera must stop every time
+    const watch = new MutationObserver(() => {
+      if (bg.isConnected) return;
+      watch.disconnect(); stream.getTracks().forEach(t => t.stop()); resolve(shot);
+    });
+    watch.observe(document.body, {childList: true});
+    video.srcObject = stream;
+    video.onloadeddata = () => { snap.disabled = false; snap.focus(); };
+    snap.onclick = () => { shot = photoToJpeg(video, video.videoWidth, video.videoHeight); bg.remove(); };
+  });
+}
+
 /* The photo field of the report form. Returns {list()} with the chosen photos as data URLs. */
 function photoField(box, max = 3) {
   let photos = [];
@@ -54,7 +75,18 @@ function photoField(box, max = 3) {
   file.onchange = () => addFiles(file);
   capture.onchange = () => addFiles(capture);
   $('[data-up]', box).onclick = () => file.click();
-  $('[data-cam]', box).onclick = () => capture.click();
+  $('[data-cam]', box).onclick = async e => {
+    // phones and tablets have their own camera app, which works better than a web preview
+    if (matchMedia('(pointer: coarse)').matches || !navigator.mediaDevices) return capture.click();
+    const btn = e.currentTarget;
+    btn.disabled = true;                                // one camera dialog at a time
+    try { const p = await openCamera(); if (p) add(p); }
+    catch (err) {
+      toast("Couldn't open the camera", err.name === 'NotAllowedError' ? 'Allow camera access in your browser, or upload a picture.'
+        : 'No camera is available. Upload a picture instead.', 'warn');
+    }
+    draw();
+  };
   $('.ph-grid', box).onclick = e => { const b = e.target.closest('[data-rm]'); if (b) { photos.splice(+b.dataset.rm, 1); draw(); } };
   draw();
   return {list: () => photos.slice()};
