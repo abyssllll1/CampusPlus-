@@ -31,6 +31,9 @@ CREATE TABLE IF NOT EXISTS history(
 CREATE TABLE IF NOT EXISTS notifications(
   id INTEGER PRIMARY KEY, recipient_kind TEXT NOT NULL, recipient TEXT NOT NULL, ticket_id TEXT,
   message TEXT NOT NULL, level TEXT DEFAULT 'info', created_at REAL NOT NULL, read INTEGER DEFAULT 0);
+CREATE TABLE IF NOT EXISTS photos(
+  id INTEGER PRIMARY KEY, ticket_id TEXT NOT NULL REFERENCES tickets(id), user_id INTEGER NOT NULL REFERENCES users(id),
+  mime TEXT NOT NULL, data BLOB NOT NULL, created_at REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT);
 CREATE INDEX IF NOT EXISTS ix_hist_ticket ON history(ticket_id);
 CREATE INDEX IF NOT EXISTS ix_notif ON notifications(recipient_kind, recipient);
@@ -198,6 +201,7 @@ void Engine::load() {
     office_heaps = dsa::HashMap<string, dsa::MaxHeap>();
     for (auto& o : campus::OFFICES) office_heaps.put(o, dsa::MaxHeap());
     reporters = dsa::HashMap<string, dsa::HashMap<long long, bool>>(64);
+    photos = dsa::HashMap<string, dsa::DoublyLinkedList<PhotoRef>>(64);
 
     std::vector<TicketPtr> all;
     for (auto& r : db.query("SELECT * FROM tickets ORDER BY num")) {
@@ -212,6 +216,12 @@ void Engine::load() {
         if (auto* tl = timelines.find(h["ticket_id"].get<string>())) tl->append(h);
     for (auto& r : db.query("SELECT ticket_id, user_id FROM reports"))
         if (auto* m = reporters.find(r["ticket_id"].get<string>())) m->put(r["user_id"].get<long long>(), true);
+
+    for (auto& p : db.query("SELECT id, ticket_id, user_id, created_at FROM photos ORDER BY id")) {
+        string tid = p["ticket_id"].get<string>();
+        if (!photos.contains(tid)) photos.put(tid, {});
+        photos.find(tid)->append({p["id"].get<long long>(), p["user_id"].get<long long>(), p["created_at"].get<double>()});
+    }
 
     double n = now();
     dsa::HashMap<string, std::vector<std::pair<string, double>>> per_office;

@@ -13,6 +13,7 @@
 //   trie             Trie         every room / spot on campus           autocomplete
 //   keywords         HashMap      word -> set of ticket ids             keyword search
 //   timelines        HashMap      id -> DoublyLinkedList of events      status history
+//   photos           HashMap      id -> DoublyLinkedList of photo refs   report photos
 //   undo_stacks      HashMap      staff id -> Stack                     undo
 //   notifications    Queue        FIFO alert delivery
 //   by_created       vector       merge-sorted by time; binary search   date ranges, trends
@@ -62,6 +63,9 @@ struct Ticket {
 };
 using TicketPtr = std::shared_ptr<Ticket>;
 
+// A photo on a ticket. Only this reference is kept in memory; the image itself stays in SQLite.
+struct PhotoRef { long long id = 0, user_id = 0; double created_at = 0; };
+
 struct SearchQuery {
     std::string q, status, category, office, building, sort = "priority";
     std::optional<double> date_from, date_to;
@@ -92,6 +96,7 @@ public:
     dsa::MinHeap<double, std::string> deadline_heap;
     dsa::HashMap<std::string, dsa::MaxHeap> office_heaps;
     dsa::HashMap<std::string, dsa::HashMap<long long, bool>> reporters{64};
+    dsa::HashMap<std::string, dsa::DoublyLinkedList<PhotoRef>> photos{64};
     std::vector<TicketPtr> by_created;
     double offset = 0, last_rebuild = 0;
     int next_num = 1001;
