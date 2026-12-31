@@ -19,7 +19,7 @@
 3. In “Where is it?” type `audi`. Say: *“This autocomplete is our Trie: the cost depends only on what I type, not on how many places exist.”* Choose **Auditorium · Stage**.
 4. Show the **Live routing preview**: *“Dijkstra on the campus graph picked the nearest Electrical team by walking distance.”* Point at the other team's longer distance.
 5. Choose **Critical** and point at the **priority score** card updating: `P = 10S + 3R + H/2 + 5C`.
-6. Type a description and submit. Show the ticket number and the 4-hour deadline.
+6. Type a description, click **Take a photo** (allow the camera) or **Upload a picture**, and submit. Show the ticket number and the 4-hour deadline.
 7. Now go back to **Report an issue**, choose **Water Leak**, type `lab 3`, choose **Engineering Labs · Lab 3**. A purple banner appears: *“Already reported by 5 students. Our hash map found the open ticket in O(1), so this report is merged as a ‘me too’ and raises its priority instead of creating a duplicate.”*
 
 ### 3. Office staff handle the work (1.5 min) · MA · second window, Admin portal, sign in as **Electrical**
