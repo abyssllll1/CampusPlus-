@@ -1,7 +1,9 @@
 // Thin SQLite wrapper: prepared statements with JSON values in and out.
 #pragma once
+#include <cstdint>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 #include "nlohmann/json.hpp"
 #include "sqlite3.h"
@@ -21,6 +23,7 @@ class Db {
             else if (a.is_boolean()) sqlite3_bind_int(st, i, a.get<bool>() ? 1 : 0);
             else if (a.is_number_integer()) sqlite3_bind_int64(st, i, a.get<long long>());
             else if (a.is_number()) sqlite3_bind_double(st, i, a.get<double>());
+            else if (a.is_binary()) sqlite3_bind_blob(st, i, a.get_binary().data(), (int)a.get_binary().size(), SQLITE_TRANSIENT);
             else { std::string s = a.is_string() ? a.get<std::string>() : a.dump();
                    sqlite3_bind_text(st, i, s.c_str(), (int)s.size(), SQLITE_TRANSIENT); }
             ++i;
@@ -58,6 +61,11 @@ public:
                     case SQLITE_INTEGER: row[name] = (long long)sqlite3_column_int64(st, c); break;
                     case SQLITE_FLOAT: row[name] = sqlite3_column_double(st, c); break;
                     case SQLITE_NULL: row[name] = nullptr; break;
+                    case SQLITE_BLOB: {          // raw bytes, e.g. a photo
+                        auto* p = (const unsigned char*)sqlite3_column_blob(st, c);
+                        row[name] = json::binary(std::vector<std::uint8_t>(p, p + sqlite3_column_bytes(st, c)));
+                        break;
+                    }
                     default: row[name] = std::string((const char*)sqlite3_column_text(st, c), sqlite3_column_bytes(st, c));
                 }
             }
