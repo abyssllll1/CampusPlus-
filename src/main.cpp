@@ -529,9 +529,24 @@ int main(int argc, char** argv) {
         return json_resp(lab::dijkstra_trace(engine, b, office));
     }));
     CROW_ROUTE(app, "/api/report").methods("POST"_method)(api({"student"}, [&](const crow::request& req, Ctx& c) {
+        // a base64 photo is 4/3 of its size; the extra megabyte covers the rest of the form
+        if (req.body.size() > photo::MAX_PER_REPORT * (photo::MAX_BYTES / 3 * 4) + (1u << 20)) return err("The photos are too large.", 413);
         json f = body(req);
+        std::vector<photo::Photo> photos;              // check every photo first, so a bad one never leaves half a report
+        if (f.contains("photos") && f["photos"].is_array()) {
+            if (f["photos"].size() > (size_t)photo::MAX_PER_REPORT)
+                return err("Add up to " + std::to_string(photo::MAX_PER_REPORT) + " photos.");
+            for (auto& p : f["photos"]) {
+                auto data = p.is_string() ? photo::decode_base64(p.get_ref<const string&>()) : std::nullopt;
+                string mime = data ? photo::image_type(*data) : "";
+                if (mime.empty()) return err("One of the photos can't be read. Use a JPG, PNG or WebP image.");
+                if (data->size() > photo::MAX_BYTES) return err("Each photo must be smaller than 3 MB.");
+                photos.push_back({mime, std::move(*data)});
+            }
+        }
         json res = engine.submit(*c.user, f.value("category", ""), f.value("building", ""), f.value("spot", ""),
                                  f.value("severity", 2), f.value("description", ""), f.value("anonymous", false));
+        if (!photos.empty()) res["photos"] = engine.add_photos(*c.user, res["id"].get<string>(), photos);
         engine.dispatch();
         return ok(res);
     }));
