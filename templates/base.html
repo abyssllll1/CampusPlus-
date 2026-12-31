@@ -6,10 +6,10 @@
 <meta name="csrf" content="{{ csrf }}">
 <title>{% block title %}CampusPulse{% endblock %} · CampusPulse NUTECH</title>
 <link rel="icon" href="/static/img/nutech_logo.png">
-<link rel="stylesheet" href="/static/css/app.css?v=20261225a">
-<link rel="stylesheet" href="/static/css/ui.css?v=20261225a">
-<link rel="stylesheet" href="/static/css/portal.css?v=20261225a">
-<link rel="stylesheet" href="/static/css/dsa.css?v=20261225a">
+<link rel="stylesheet" href="/static/css/app.css?v=20261231a">
+<link rel="stylesheet" href="/static/css/ui.css?v=20261231a">
+<link rel="stylesheet" href="/static/css/portal.css?v=20261231a">
+<link rel="stylesheet" href="/static/css/dsa.css?v=20261231a">
 <script>(function(){try{var d=document.documentElement;var T={light:['light',''],dark:['dark',''],emerald:['light','emerald'],ocean:['dark','ocean']},n=localStorage.getItem('cp-theme'),v=T[n]||T.light;d.dataset.theme=v[0];if(v[1])d.dataset.palette=v[1];if(localStorage.getItem('cp-dsa')!=='off')d.dataset.dsa='on';if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('js-motion')}catch(e){document.documentElement.dataset.theme='light'}})();</script>
 {% block head %}{% endblock %}
 </head>
@@ -99,12 +99,12 @@
 {% if portal == "admin" %}</div></div>{% endif %}
 <div class="toasts" id="toasts"></div>
 <script>window.ME = {{ me_json }}; window.DSA_PAGE = {{ dsa_page_json }};</script>
-<script src="/static/vendor/motion-11.11.17.min.js?v=20261225a"></script>
-<script src="/static/js/app.js?v=20261225a"></script>
-<script src="/static/js/iso.js?v=20261225a"></script>
-<script src="/static/js/ui.js?v=20261225a"></script>
-<script src="/static/js/dsa.js?v=20261225a"></script>
-{% if portal == "admin" %}<script src="/static/js/admin.js?v=20261225a"></script>{% endif %}
+<script src="/static/vendor/motion-11.11.17.min.js?v=20261231a"></script>
+<script src="/static/js/app.js?v=20261231a"></script>
+<script src="/static/js/iso.js?v=20261231a"></script>
+<script src="/static/js/ui.js?v=20261231a"></script>
+<script src="/static/js/dsa.js?v=20261231a"></script>
+{% if portal == "admin" %}<script src="/static/js/admin.js?v=20261231a"></script>{% endif %}
 {% block scripts %}{% endblock %}
 </body>
 </html>
