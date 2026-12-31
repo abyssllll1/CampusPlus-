@@ -91,3 +91,18 @@ function photoField(box, max = 3) {
   draw();
   return {list: () => photos.slice()};
 }
+
+/* Opens a ticket photo at full size, with previous and next when there are several. */
+function viewPhotos(ids, i) {
+  const bg = modal(`<img class="ph-full" alt=""><div class="row between" style="margin-top:14px"><span class="muted" data-n></span>
+    <span class="row" style="gap:8px">${ids.length > 1 ? '<button class="btn" type="button" data-go="-1">Previous</button><button class="btn" type="button" data-go="1">Next</button>' : ''}
+    <button class="btn primary" type="button" data-close>Close</button></span></div>`);
+  bg.firstElementChild.classList.add('modal-photo');
+  const show = () => {
+    const img = $('.ph-full', bg);
+    img.src = '/api/photos/' + ids[i]; img.alt = `Photo ${i + 1} of the problem`;
+    $('[data-n]', bg).textContent = `Photo ${i + 1} of ${ids.length}`;
+  };
+  bg.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) { i = (i + +b.dataset.go + ids.length) % ids.length; show(); } });
+  show();
+}

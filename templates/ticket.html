@@ -127,6 +127,7 @@
 </div>
 {% endblock %}
 {% block scripts %}
+<script src="/static/js/photos.js?v=20261231a"></script>
 <script>
 const T = {{ t_json }};
 (async () => {
@@ -135,6 +136,7 @@ const T = {{ t_json }};
   M.teams.forEach(x => map.nodeEls[x.id].classList.toggle('dim', x.office !== T.office));
   map.showPath(T.route);
 })();
+$('#photos') && ($('#photos').onclick = e => { const b = e.target.closest('.ph'); if (b) viewPhotos(T.photos.map(p => p.id), T.photos.findIndex(p => p.id === +b.dataset.id)); });
 const ring = $('#ring');
 if (ring) {
   const upd = () => { const c = +ring.dataset.created, d = +ring.dataset.end, f = Math.max(0, Math.min(1, (d - nowS()) / (d - c)));

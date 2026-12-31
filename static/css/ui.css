@@ -496,3 +496,5 @@ button.ph:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 .cam-t{margin:0 0 14px}
 .cam{width:100%;aspect-ratio:4/3;object-fit:contain;background:#000;border-radius:8px;display:block}
 .cam-b{justify-content:flex-end;gap:8px;margin-top:16px}
+.modal.modal-photo{width:min(960px,94vw)}
+.ph-full{display:block;width:100%;height:min(70vh,720px);object-fit:contain;background:var(--surface-2);border-radius:8px}
