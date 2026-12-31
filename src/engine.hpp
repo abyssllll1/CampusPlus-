@@ -34,6 +34,7 @@
 #include "dsa/sorting.hpp"
 #include "dsa/trie.hpp"
 #include "dsa/trace.hpp"
+#include "photo.hpp"
 
 struct EngineError : std::runtime_error { using std::runtime_error::runtime_error; };
 
@@ -116,6 +117,10 @@ public:
                 int severity, std::string description, bool anonymous = false, std::optional<double> at = {});
     json me_too(const User& u, const std::string& id, const std::string& note = "", bool anonymous = false,
                 std::optional<double> at = {});
+
+    // photos on a report: each student can add up to photo::MAX_PER_REPORT to one ticket
+    int add_photos(const User& u, const std::string& id, const std::vector<photo::Photo>& items, std::optional<double> at = {});
+    photo::Photo get_photo(long long photo_id);
 
     std::vector<TicketPtr> queue_for(const std::string& office) const;
     std::string take_next(const User& staff);

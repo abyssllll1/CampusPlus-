@@ -443,6 +443,39 @@ json Engine::me_too(const User& u, const string& id, const string& note, bool an
             {"team", campus::node_name(t->team)}, {"distance", t->team_distance}, {"priority", t->priority}};
 }
 
+// Attach photos to a ticket. Returns how many photos the ticket now has.
+int Engine::add_photos(const User& u, const string& id, const std::vector<photo::Photo>& items, std::optional<double> at) {
+    std::lock_guard<std::recursive_mutex> g(mtx);
+    TicketPtr t = get(id);
+    if (!t->is_open()) throw EngineError("This ticket is no longer open.");
+    if (!reporters.find(t->id)->contains(u.id)) throw EngineError("Report this problem before adding photos to it.");
+    if (!photos.contains(t->id)) photos.put(t->id, {});
+    auto* list = photos.find(t->id);
+    if (items.empty()) return (int)list->size();
+    int mine = 0;
+    for (auto& p : list->to_vector()) mine += p.user_id == u.id;
+    if (mine + (int)items.size() > photo::MAX_PER_REPORT)
+        throw EngineError("You can add up to " + std::to_string(photo::MAX_PER_REPORT) + " photos to a ticket. You've already added " +
+                          std::to_string(mine) + ".");
+    double n = at ? *at : now();
+    for (auto& p : items) {
+        db.exec("INSERT INTO photos(ticket_id,user_id,mime,data,created_at) VALUES(?,?,?,?,?)",
+                json::array({t->id, u.id, p.mime, json::binary(p.data), n}));
+        list->append({db.last_id(), u.id, n});
+    }
+    dsa::trace("HashMap", "photos.find(\"" + t->id + "\")", "O(1)", "Photo list of this ticket");
+    dsa::trace("Doubly linked list", "photos.append × " + N(items.size()), "O(1) each",
+               N(list->size()) + " on this ticket, oldest first; the images are stored in SQLite");
+    return (int)list->size();
+}
+
+photo::Photo Engine::get_photo(long long photo_id) {
+    std::lock_guard<std::recursive_mutex> g(mtx);
+    json r = db.one("SELECT mime, data FROM photos WHERE id=?", json::array({photo_id}));
+    if (r.is_null()) throw EngineError("Photo not found.");
+    return {r["mime"].get<string>(), r["data"].get_binary()};
+}
+
 // ---------------------------------------------------------------------------
 // 2. office staff: queue, status updates, undo
 // ---------------------------------------------------------------------------
