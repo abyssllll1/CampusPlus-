@@ -27,7 +27,7 @@ There are two portals, and each accepts only its own accounts: the student porta
 
 | Role | What they can do |
 |---|---|
-| **Student** | Report an issue with location autocomplete and a duplicate check, join an existing report with "me too", track progress, then confirm the fix or reopen the ticket. Reports can be anonymous. |
+| **Student** | Report an issue with location autocomplete and a duplicate check, add up to three photos from the camera or a file, join an existing report with "me too", track progress, then confirm the fix or reopen the ticket. Reports can be anonymous. |
 | **Office staff** | Work through a queue with the most urgent ticket first, change a ticket's status, and undo a change. An alarm sounds for anything unresolved after 24 hours. |
 | **Faculty monitor** | See trends, a heatmap, hotspots and office workload, escalate or reassign tickets, export a monthly CSV, and move the demo clock forward to show escalation live. |
 | **Rector** | Compare departments by overdue tickets, delays and on-time rate, escalate the longest delays, and send reminders. |
@@ -54,7 +54,7 @@ All of these are in [`src/dsa/`](src/dsa). The app does not use `std::unordered_
 | Trie | `trie.hpp` | Location autocomplete | O(L + k) |
 | Queue (circular array) | `linear.hpp` | Notifications in arrival order | O(1) |
 | Stack | `linear.hpp` | Undo for office staff | O(1) |
-| Doubly linked list | `linear.hpp` | Ticket timeline | O(1) append |
+| Doubly linked list | `linear.hpp` | Ticket timeline and photos | O(1) append |
 | Merge sort | `sorting.hpp` | Sorted lists and tables | O(n log n) |
 | Binary search | `sorting.hpp` | Date filters, daily trend | O(log n) |
 
@@ -133,7 +133,7 @@ These accounts are for demonstration only. Tickets and staff names are sample da
 ctest --test-dir build -C Release
 ```
 
-There are 23 GoogleTest tests. They check the data structures against standard-library equivalents (and Dijkstra against Bellman-Ford), and cover the full life of a ticket, escalation, reminders, alarms and recovery after a restart.
+There are 30 GoogleTest tests. They check the data structures against standard-library equivalents (and Dijkstra against Bellman-Ford), and cover the full life of a ticket, escalation, reminders, alarms and recovery after a restart.
 
 ## How it works
 
@@ -146,6 +146,8 @@ There are 23 GoogleTest tests. They check the data structures against standard-l
 **Priority:** `P = 10 × S + 3 × min(R, 10) + min(H, 48) / 2 + 5 × C`, where S is severity (1 to 4), R is the number of students who reported it, H is hours waiting, and C is 1 for critical places (Engineering Labs, Examination Hall, Medical Centre).
 
 **Deadlines:** Critical 4 hours, High 24 hours, Medium 72 hours, Low 7 days. Each missed period moves the ticket up a level: office, head of office, faculty monitor, Rector.
+
+**Photos:** The browser shrinks each photo to at most 1600 pixels and saves it again as a JPEG, which also removes any location data. The server checks that the file is a real JPG, PNG or WebP under 3 MB and stores it in SQLite. The camera needs `localhost` or HTTPS.
 
 **Storage:** SQLite keeps the data. On start-up, the tickets are loaded into the in-memory structures.
 
@@ -161,6 +163,7 @@ There are 23 GoogleTest tests. They check the data structures against standard-l
 │   ├── engine.*      reports, routing, priority, escalation, search
 │   ├── main.cpp      web server, pages and JSON API
 │   ├── campus*       campus map data
+│   ├── photo.hpp    photo decoding and type check
 │   ├── lab.*         DSA Lab traces and benchmarks
 │   ├── seed*         demo accounts and tickets
 │   ├── db.hpp        SQLite wrapper
