@@ -550,6 +550,18 @@ int main(int argc, char** argv) {
         engine.dispatch();
         return ok(res);
     }));
+    // Any signed-in user can open a ticket, so any signed-in user can see its photos.
+    CROW_ROUTE(app, "/api/photos/<int>")([&](const crow::request& req, int64_t id) {
+        return api({}, [&](const crow::request&, Ctx&) {
+            photo::Photo p;
+            try { p = engine.get_photo(id); } catch (const EngineError& e) { return err(e.what(), 404); }
+            crow::response r(200, string(p.data.begin(), p.data.end()));
+            r.set_header("Content-Type", p.mime);
+            r.set_header("X-Content-Type-Options", "nosniff");
+            r.set_header("Cache-Control", "private, max-age=86400");
+            return r;
+        })(req);
+    });
     CROW_ROUTE(app, "/api/tickets/<string>/<string>").methods("POST"_method)([&](const crow::request& req, string tid, string action) {
         tid = upper(tid);
         static const std::map<string, std::vector<string>> roles = {
