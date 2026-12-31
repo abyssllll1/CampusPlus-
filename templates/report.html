@@ -214,9 +214,9 @@ $('#submit').onclick = async () => {
   if (desc.length < 10) return toast('Missing information', 'Describe the problem in at least 10 characters.', 'warn');
   $('#submit').disabled = true;
   try {
-    const r = await api('/api/report', {category: S.category, building: S.building, spot: S.spot, severity: S.severity, description: desc, anonymous: $('#anon').checked});
+    const r = await api('/api/report', {category: S.category, building: S.building, spot: S.spot, severity: S.severity, description: desc, anonymous: $('#anon').checked, photos: PHOTOS.list()});
     const msg = r.merged
-      ? (r.already ? `You've already reported this issue.` : `Added to an existing ticket. ${r.reports} students have reported it.`)
+      ? (r.already ? `You've already reported this issue.${r.photos ? ' Your photos were added to it.' : ''}` : `Added to an existing ticket. ${r.reports} students have reported it.`)
       : `Sent to <b>${esc(r.office)}</b> · ${esc(r.team)} (${r.distance} m away).<br>Due within <b>${r.due_hours < 24 ? r.due_hours + ' hours' : r.due_hours / 24 + ' days'}</b>.`;
     modal(`<div class="okring">${icon('circle-check', 'xl')}</div>
       <div style="text-align:center"><div class="muted" style="font-weight:600">${r.merged ? 'Your report was added to' : 'Your ticket number'}</div>
